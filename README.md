@@ -1,5 +1,7 @@
 # LabKits
 
+![LabKits logo](logo.png)
+
 Research operating kits for AI agents, built by Mark at Mindify AI.
 
 LabKits is the researcher-facing sibling of ideas like gStack or gBrain: a portable stack of skills, prompts, harnesses, and environment conventions that help an AI agent work like a serious research partner instead of a generic chatbot. The first kits include **Cothinking** for active paper reading, **Math Knowledge Graph** for dense formal reasoning, **Agentic Solution Search** for searching solution spaces, **LaTeX Paper Writing** for venue-ready manuscripts, **Fine-Tune Hyperparameter Search** for reproducible ML tuning, and **Hypothesis Experiment Loop** for designing experiments that either meet a hypothesis or force a principled revision.
