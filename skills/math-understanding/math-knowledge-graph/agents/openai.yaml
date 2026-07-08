@@ -1,0 +1,4 @@
+interface:
+  display_name: "Math Knowledge Graph"
+  short_description: "Map dense math into reasoning graphs"
+  default_prompt: "Use $math-knowledge-graph to unpack this theorem or equation into a reasoning-flow graph and explain it at my level."

@@ -1,0 +1,20 @@
+.DS_Store
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Local installs and generated scratch space
+.labkits/
+.tmp/
+tmp/
+
+# Dependency folders if future adapters add package managers
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Editor metadata
+.idea/
+.vscode/

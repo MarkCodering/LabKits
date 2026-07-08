@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to LabKits will be documented here.
+
+## 0.1.0 - 2026-07-08
+
+- Published the initial LabKits project structure.
+- Added the Cothinking paper-reading kit as source plus packaged `.skill` archive.
+- Added Unix and Windows installers.
+- Added a generic agent harness for non-native skill environments.
+- Added doctor and packaging scripts.
+- Added README, contribution, security, and environment guidance.
