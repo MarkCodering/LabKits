@@ -2,7 +2,7 @@
 
 Research operating kits for AI agents, built by Mark at Mindify AI.
 
-LabKits is the researcher-facing sibling of ideas like gStack or gBrain: a portable stack of skills, prompts, harnesses, and environment conventions that help an AI agent work like a serious research partner instead of a generic chatbot. The first kits are **Cothinking**, which turns paper reading into an active sparring session, and **Math Knowledge Graph**, which turns dense equations, theorems, proofs, and model definitions into composable reasoning-flow graphs.
+LabKits is the researcher-facing sibling of ideas like gStack or gBrain: a portable stack of skills, prompts, harnesses, and environment conventions that help an AI agent work like a serious research partner instead of a generic chatbot. The first kits are **Cothinking**, which turns paper reading into an active sparring session, **Math Knowledge Graph**, which turns dense equations, theorems, proofs, and model definitions into composable reasoning-flow graphs, and **Agentic Solution Search**, which gives agents a methodological loop for searching solution spaces.
 
 ## Install
 
@@ -30,6 +30,7 @@ The installer creates `~/.labkits`, installs the packaged skill archives, instal
 
 - `skills/paper-reading/cothinking.skill` - packaged Cothinking skill archive.
 - `skills/math-understanding/math-knowledge-graph.skill` - packaged Math Knowledge Graph skill archive.
+- `skills/agentic-simulation/agentic-solution-search.skill` - packaged agentic solution-search skill archive.
 - `skills/*/*/` - editable source for each LabKits skill.
 - `agent-harness/LABKITS.md` - environment-independent harness instructions for agents that do not natively load `.skill` files.
 - `scripts/install.sh` and `scripts/install.ps1` - one-command installers for Unix-like shells and Windows PowerShell.
@@ -44,6 +45,7 @@ Most AI research help stops at summarization. LabKits pushes the agent into a mo
 
 - **Active reading**: the agent asks the researcher to predict, critique, and transfer ideas before revealing answers.
 - **Math decomposition**: the agent turns long formal statements into assumptions, definitions, equations, transformations, claims, and reasoning-flow edges.
+- **Agentic simulation**: the agent maps a solution space, keeps a frontier, runs cheap probes, prunes failed paths, and verifies convergence.
 - **Visual compression**: concepts become Mermaid graphs, ASCII sketches, figure walkthroughs, or small study companions when useful.
 - **Research taste**: the agent separates claims, hypotheses, evidence, and weak links.
 - **Portable setup**: the same kit can be used inside Codex, other agent runtimes, or a plain prompt harness.
@@ -62,6 +64,12 @@ Or unpack dense math directly:
 
 ```text
 Use LabKits Math Knowledge Graph to explain this loss function at undergraduate and expert levels.
+```
+
+Or search an open solution space:
+
+```text
+Use LabKits Agentic Solution Search to explore possible approaches before choosing an implementation.
 ```
 
 For agents without native skill loading, paste or attach `agent-harness/LABKITS.md` as system or project context, then provide the paper.

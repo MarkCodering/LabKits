@@ -14,9 +14,19 @@ LabKits is meant to be a publishable, reusable research toolkit: practical enoug
 
 ```text
 skills/
+  agentic-simulation/
+    agentic-solution-search.skill
+    agentic-solution-search/
+      SKILL.md
+      references/
   paper-reading/
     cothinking.skill
     cothinking/
+      SKILL.md
+      references/
+  math-understanding/
+    math-knowledge-graph.skill
+    math-knowledge-graph/
       SKILL.md
       references/
 agent-harness/

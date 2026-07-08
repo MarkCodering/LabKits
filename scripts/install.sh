@@ -12,6 +12,7 @@ repo_root="$(CDPATH= cd -- "$script_dir/.." 2>/dev/null && pwd || pwd)"
 skill_archives=(
   "skills/paper-reading/cothinking.skill"
   "skills/math-understanding/math-knowledge-graph.skill"
+  "skills/agentic-simulation/agentic-solution-search.skill"
 )
 harness_rel="agent-harness/LABKITS.md"
 
@@ -89,4 +90,5 @@ Codex skills: $codex_home/skills
 Try:
   Use LabKits Cothinking to walk me through this paper: https://arxiv.org/abs/...
   Use LabKits Math Knowledge Graph to unpack this equation at Ph.D level.
+  Use LabKits Agentic Solution Search to explore this solution space methodically.
 EOF

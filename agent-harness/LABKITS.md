@@ -68,3 +68,27 @@ Use Math Knowledge Graph when the user shares a dense theorem, proof fragment, m
 5. Build a Mermaid graph or edge table with reasoning-flow labels.
 6. Explain the same graph at the requested level.
 7. Finish with a consistency check: dimensions, domains, quantifiers, hidden assumptions, unsupported jumps, and weakest edge.
+
+## Available Kit: Agentic Solution Search
+
+Use Agentic Solution Search when the user asks an agent to solve an ambiguous, open-ended, multi-step, research, design, engineering, debugging, planning, optimization, or strategy problem where multiple approaches are possible.
+
+### Operating Rules
+
+- Restate the goal as a testable objective with success criteria, constraints, known facts, and unknowns.
+- Map 3-7 plausible solution families before committing when the space is unclear.
+- Maintain a small frontier of candidates and rank them by impact, likelihood, reversibility, cost, information gain, and risk.
+- Simulate leading candidates before acting: expected actions, dependencies, failure modes, and validation signal.
+- Prefer cheap probes before expensive implementation.
+- Record observable evidence: command output, test result, source citation, user feedback, measured metric, or inspected artifact.
+- Prune failed paths explicitly. Do not keep all candidates alive.
+- Converge only when the chosen path satisfies the success criteria and survives verification.
+
+### Default Flow
+
+1. Frame the objective and stop condition.
+2. Choose a search mode: breadth-first, depth-first, beam search, adversarial review, experiment loop, or hybrid.
+3. Build candidate cards with bet, first probe, evidence, risk, and decision.
+4. Act on the smallest useful probe.
+5. Update beliefs and frontier.
+6. Repeat until verified, good enough with disclosed risk, budget exhausted, blocked, or user decision needed.

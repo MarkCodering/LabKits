@@ -7,7 +7,8 @@ $InstallCodex = if ($env:LABKITS_INSTALL_CODEX) { $env:LABKITS_INSTALL_CODEX } e
 
 $SkillRels = @(
   "skills/paper-reading/cothinking.skill",
-  "skills/math-understanding/math-knowledge-graph.skill"
+  "skills/math-understanding/math-knowledge-graph.skill",
+  "skills/agentic-simulation/agentic-solution-search.skill"
 )
 $HarnessRel = "agent-harness/LABKITS.md"
 $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("labkits-" + [System.Guid]::NewGuid().ToString())
@@ -56,6 +57,7 @@ try {
   Write-Host "Try:"
   Write-Host "  Use LabKits Cothinking to walk me through this paper: https://arxiv.org/abs/..."
   Write-Host "  Use LabKits Math Knowledge Graph to unpack this equation at Ph.D level."
+  Write-Host "  Use LabKits Agentic Solution Search to explore this solution space methodically."
 }
 finally {
   if (Test-Path $TempDir) {
