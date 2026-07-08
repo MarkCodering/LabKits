@@ -53,7 +53,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Preflight LaTeX manuscript sources.")
     parser.add_argument("tex", nargs="+", type=Path, help="Main .tex file plus optional included .tex files")
     parser.add_argument("--venue", choices=sorted(VENUE_PATTERNS), help="Target venue")
-    parser.add_argument("--bib", nargs="*", type=Path, default=[], help="BibTeX files for citation checks")
+    parser.add_argument("--bib", action="append", type=Path, default=[], help="BibTeX file for citation checks; repeat for multiple files")
     args = parser.parse_args()
 
     try:
@@ -65,9 +65,9 @@ def main() -> int:
     issues: list[str] = []
 
     if args.venue:
-      patterns = VENUE_PATTERNS[args.venue]
-      if not any(re.search(pattern, text) for pattern in patterns):
-          issues.append(f"venue style not detected for {args.venue}; verify official template/style file")
+        patterns = VENUE_PATTERNS[args.venue]
+        if not any(re.search(pattern, text) for pattern in patterns):
+            issues.append(f"venue style not detected for {args.venue}; verify official template/style file")
 
     for name, pattern in BAD_PATTERNS.items():
         matches = re.findall(pattern, text, flags=re.IGNORECASE)

@@ -23,7 +23,11 @@ for source_dir in "$repo_root"/skills/*/*; do
   rm -f "$tmp_archive"
   (
     cd "$category_dir"
-    zip -qr "$tmp_archive" "$skill_name"
+    zip -qr "$tmp_archive" "$skill_name" \
+      -x "*/__pycache__/*" \
+      -x "*.pyc" \
+      -x "*.pyo" \
+      -x "*/.DS_Store"
   )
   mv "$tmp_archive" "$archive"
   echo "Wrote $archive"
