@@ -14,6 +14,7 @@ skill_archives=(
   "skills/math-understanding/math-knowledge-graph.skill"
   "skills/agentic-simulation/agentic-solution-search.skill"
   "skills/paper-writing/latex-paper-writing.skill"
+  "skills/ml-training/fine-tune-hyperparameter-search.skill"
 )
 harness_rel="agent-harness/LABKITS.md"
 
@@ -93,4 +94,5 @@ Try:
   Use LabKits Math Knowledge Graph to unpack this equation at Ph.D level.
   Use LabKits Agentic Solution Search to explore this solution space methodically.
   Use LabKits LaTeX Paper Writing to prepare this research for NeurIPS.
+  Use LabKits Fine-Tune Hyperparameter Search to tune this model under a small GPU budget.
 EOF

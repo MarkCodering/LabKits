@@ -117,3 +117,28 @@ Use LaTeX Paper Writing when the user asks to draft, revise, audit, convert, or 
 5. Strengthen abstract, introduction, related work, method, results, limitations, and figure captions.
 6. Run a venue audit and LaTeX preflight.
 7. Produce a submission package checklist and residual-risk note.
+
+## Available Kit: Fine-Tune Hyperparameter Search
+
+Use Fine-Tune Hyperparameter Search when the user wants to fine-tune an ML model, design a sweep, tune training hyperparameters, compare runs, select a final checkpoint, or produce a reproducible training recipe.
+
+### Operating Rules
+
+- Establish task, model, dataset, metric, guardrail metrics, hardware, budget, and deployment constraints before tuning.
+- Verify train/validation/test separation and do not tune on the test set.
+- Run or inspect a baseline before launching a sweep.
+- Start with high-impact knobs: learning rate, effective batch size, epochs/steps, weight decay, warmup, scheduler, dropout/augmentation, optimizer, seed, and model/adaptation parameters.
+- For LLM LoRA/adapters, include rank, alpha, dropout, target modules, sequence length, packing, gradient accumulation, precision, and clipping.
+- Track every trial with config, seed, code/data version, metrics, runtime, checkpoint, and failure reason.
+- Prune configs that only win through leakage, overfitting, excessive compute, or unacceptable latency/memory.
+- Repeat finalist configs across seeds before claiming robust improvement.
+
+### Default Flow
+
+1. Frame the tuning objective and budget.
+2. Audit data splits, metric, baseline, and training loop.
+3. Choose search strategy: manual pilot, random, Bayesian, ASHA/Hyperband, or hybrid.
+4. Define search space and stop rules.
+5. Run trials with stable logging.
+6. Analyze sensitivity and promote/prune candidates.
+7. Retrain/evaluate the final config and produce a reproduction command.

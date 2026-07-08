@@ -9,7 +9,8 @@ $SkillRels = @(
   "skills/paper-reading/cothinking.skill",
   "skills/math-understanding/math-knowledge-graph.skill",
   "skills/agentic-simulation/agentic-solution-search.skill",
-  "skills/paper-writing/latex-paper-writing.skill"
+  "skills/paper-writing/latex-paper-writing.skill",
+  "skills/ml-training/fine-tune-hyperparameter-search.skill"
 )
 $HarnessRel = "agent-harness/LABKITS.md"
 $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("labkits-" + [System.Guid]::NewGuid().ToString())
@@ -60,6 +61,7 @@ try {
   Write-Host "  Use LabKits Math Knowledge Graph to unpack this equation at Ph.D level."
   Write-Host "  Use LabKits Agentic Solution Search to explore this solution space methodically."
   Write-Host "  Use LabKits LaTeX Paper Writing to prepare this research for NeurIPS."
+  Write-Host "  Use LabKits Fine-Tune Hyperparameter Search to tune this model under a small GPU budget."
 }
 finally {
   if (Test-Path $TempDir) {

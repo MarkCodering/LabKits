@@ -35,6 +35,12 @@ skills/
     math-knowledge-graph/
       SKILL.md
       references/
+  ml-training/
+    fine-tune-hyperparameter-search.skill
+    fine-tune-hyperparameter-search/
+      SKILL.md
+      references/
+      scripts/
 agent-harness/
 scripts/
 env/
