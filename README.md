@@ -2,7 +2,7 @@
 
 Research operating kits for AI agents, built by Mark at Mindify AI.
 
-LabKits is the researcher-facing sibling of ideas like gStack or gBrain: a portable stack of skills, prompts, harnesses, and environment conventions that help an AI agent work like a serious research partner instead of a generic chatbot. The first kit, **Cothinking**, turns paper reading into an active sparring session with prediction, visualization, section-by-section quizzes, and skeptical review checkpoints.
+LabKits is the researcher-facing sibling of ideas like gStack or gBrain: a portable stack of skills, prompts, harnesses, and environment conventions that help an AI agent work like a serious research partner instead of a generic chatbot. The first kits are **Cothinking**, which turns paper reading into an active sparring session, and **Math Knowledge Graph**, which turns dense equations, theorems, proofs, and model definitions into composable reasoning-flow graphs.
 
 ## Install
 
@@ -24,12 +24,13 @@ From a cloned checkout:
 ./scripts/install.sh
 ```
 
-The installer creates `~/.labkits`, installs the packaged skill archive, installs the generic agent harness, and, when a Codex environment is present, expands the skill into `~/.codex/skills/cothinking`.
+The installer creates `~/.labkits`, installs the packaged skill archives, installs the generic agent harness, and, when a Codex environment is present, expands the skills into `~/.codex/skills`.
 
 ## What Is Included
 
 - `skills/paper-reading/cothinking.skill` - packaged Cothinking skill archive.
-- `skills/paper-reading/cothinking/` - editable source for the Cothinking skill.
+- `skills/math-understanding/math-knowledge-graph.skill` - packaged Math Knowledge Graph skill archive.
+- `skills/*/*/` - editable source for each LabKits skill.
 - `agent-harness/LABKITS.md` - environment-independent harness instructions for agents that do not natively load `.skill` files.
 - `scripts/install.sh` and `scripts/install.ps1` - one-command installers for Unix-like shells and Windows PowerShell.
 - `scripts/doctor.sh` - local environment and package validation.
@@ -42,6 +43,7 @@ The installer creates `~/.labkits`, installs the packaged skill archive, install
 Most AI research help stops at summarization. LabKits pushes the agent into a more useful role:
 
 - **Active reading**: the agent asks the researcher to predict, critique, and transfer ideas before revealing answers.
+- **Math decomposition**: the agent turns long formal statements into assumptions, definitions, equations, transformations, claims, and reasoning-flow edges.
 - **Visual compression**: concepts become Mermaid graphs, ASCII sketches, figure walkthroughs, or small study companions when useful.
 - **Research taste**: the agent separates claims, hypotheses, evidence, and weak links.
 - **Portable setup**: the same kit can be used inside Codex, other agent runtimes, or a plain prompt harness.
@@ -54,6 +56,12 @@ In Codex or any agent that can load installed skills, ask for Cothinking explici
 
 ```text
 Use LabKits Cothinking to walk me through this paper: https://arxiv.org/abs/...
+```
+
+Or unpack dense math directly:
+
+```text
+Use LabKits Math Knowledge Graph to explain this loss function at undergraduate and expert levels.
 ```
 
 For agents without native skill loading, paste or attach `agent-harness/LABKITS.md` as system or project context, then provide the paper.
@@ -87,14 +95,14 @@ The doctor checks OS support, required commands, archive integrity, source layou
 
 ## Develop
 
-Edit the source skill in `skills/paper-reading/cothinking/`, then rebuild the package:
+Edit the source skill under `skills/<category>/<skill-name>/`, then rebuild the packages:
 
 ```bash
 ./scripts/package-skill.sh
 ./scripts/doctor.sh
 ```
 
-The package command rewrites `skills/paper-reading/cothinking.skill` from the source directory.
+The package command rewrites each `skills/<category>/<skill-name>.skill` archive from its source directory.
 
 ## Roadmap
 

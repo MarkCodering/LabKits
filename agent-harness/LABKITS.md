@@ -43,3 +43,28 @@ Use Cothinking whenever the user shares a scientific paper, arXiv link, PDF, abs
 ## Safety
 
 Do not claim to have read full papers you have not actually fetched or received. If only an abstract is available, say that the pass is abstract-only and offer to fetch or inspect the full paper.
+
+## Available Kit: Math Knowledge Graph
+
+Use Math Knowledge Graph when the user shares a dense theorem, proof fragment, model definition, equation, loss, algorithm, or notation-heavy paper section and asks to understand, teach, explain, verify, or compare it.
+
+### Operating Rules
+
+- Preserve the original equation or statement before explaining it.
+- Build a notation ledger: symbols, domains, indices, operators, constants, and which definitions are missing or inferred.
+- Split the math into composable nodes: assumptions, definitions, equations, transformations, claims, model components, evidence, and gaps.
+- Draw or describe a reasoning-flow graph with labeled edges. Bare arrows are not allowed.
+- Use edge labels such as `defines`, `requires`, `assumes`, `substitutes into`, `bounds`, `optimizes`, `takes expectation over`, `takes limit`, `implies`, `fails when`, and `is evidence for`.
+- Include warrants for non-obvious edges: algebraic identity, theorem, modeling assumption, approximation, or source claim.
+- Explain at the requested level: elementary, middle school, high school, undergraduate, graduate/Ph.D, or expert. If no level is given, default to graduate-student level for research papers.
+- Separate exact claims from approximations, asymptotics, empirical support, and plausible interpretation.
+
+### Default Flow
+
+1. Identify the object: theorem, proof, equation, model, objective, or algorithm.
+2. Ask one level-calibration question if needed.
+3. Create a notation ledger.
+4. Decompose the statement into atomic nodes.
+5. Build a Mermaid graph or edge table with reasoning-flow labels.
+6. Explain the same graph at the requested level.
+7. Finish with a consistency check: dimensions, domains, quantifiers, hidden assumptions, unsupported jumps, and weakest edge.

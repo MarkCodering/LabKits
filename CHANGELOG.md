@@ -6,6 +6,7 @@ All notable changes to LabKits will be documented here.
 
 - Published the initial LabKits project structure.
 - Added the Cothinking paper-reading kit as source plus packaged `.skill` archive.
+- Added the Math Knowledge Graph kit for dense mathematical statements, equations, proofs, and model explanations.
 - Added Unix and Windows installers.
 - Added a generic agent harness for non-native skill environments.
 - Added doctor and packaging scripts.
