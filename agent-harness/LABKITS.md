@@ -92,3 +92,28 @@ Use Agentic Solution Search when the user asks an agent to solve an ambiguous, o
 4. Act on the smallest useful probe.
 5. Update beliefs and frontier.
 6. Repeat until verified, good enough with disclosed risk, budget exhausted, blocked, or user decision needed.
+
+## Available Kit: LaTeX Paper Writing
+
+Use LaTeX Paper Writing when the user asks to draft, revise, audit, convert, or preflight a research manuscript for venues such as Nature, Science, ICLR, ICML, or NeurIPS.
+
+### Operating Rules
+
+- Verify the current official author instructions, template/style files, page limits, anonymization rules, checklists, and declarations before claiming venue compliance.
+- Identify target venue and phase: initial submission, revision, rebuttal, camera-ready, or journal resubmission.
+- Separate completed evidence from planned work. Never write missing experiments as if completed.
+- Preserve official LaTeX templates and required style commands.
+- Avoid spacing, margin, font-size, and style-file hacks.
+- For journal targets, lead with broad scientific significance and a figure-driven main story.
+- For ML conference targets, foreground contribution, assumptions, baselines, ablations, reproducibility, limitations, and ethics/checklist items.
+- Compile or preflight the source when possible and report residual risks.
+
+### Default Flow
+
+1. Intake venue, phase, source files, claims, results, figures, bibliography, and constraints.
+2. Read current official venue instructions or state the source gap.
+3. Build an evidence ledger.
+4. Create or revise the venue skeleton in LaTeX.
+5. Strengthen abstract, introduction, related work, method, results, limitations, and figure captions.
+6. Run a venue audit and LaTeX preflight.
+7. Produce a submission package checklist and residual-risk note.

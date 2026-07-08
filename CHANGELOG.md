@@ -8,6 +8,7 @@ All notable changes to LabKits will be documented here.
 - Added the Cothinking paper-reading kit as source plus packaged `.skill` archive.
 - Added the Math Knowledge Graph kit for dense mathematical statements, equations, proofs, and model explanations.
 - Added the Agentic Solution Search kit for methodological solution-space exploration loops.
+- Added the LaTeX Paper Writing kit for venue-ready manuscripts targeting Nature, Science, ICLR, ICML, and NeurIPS.
 - Added Unix and Windows installers.
 - Added a generic agent harness for non-native skill environments.
 - Added doctor and packaging scripts.

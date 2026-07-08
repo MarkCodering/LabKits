@@ -24,6 +24,12 @@ skills/
     cothinking/
       SKILL.md
       references/
+  paper-writing/
+    latex-paper-writing.skill
+    latex-paper-writing/
+      SKILL.md
+      references/
+      scripts/
   math-understanding/
     math-knowledge-graph.skill
     math-knowledge-graph/
