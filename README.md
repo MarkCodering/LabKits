@@ -2,7 +2,7 @@
 
 Research operating kits for AI agents, built by Mark at Mindify AI.
 
-LabKits is the researcher-facing sibling of ideas like gStack or gBrain: a portable stack of skills, prompts, harnesses, and environment conventions that help an AI agent work like a serious research partner instead of a generic chatbot. The first kits are **Cothinking**, which turns paper reading into an active sparring session, **Math Knowledge Graph**, which turns dense equations, theorems, proofs, and model definitions into composable reasoning-flow graphs, **Agentic Solution Search**, which gives agents a methodological loop for searching solution spaces, **LaTeX Paper Writing**, which helps turn research into venue-ready manuscripts for journals and ML conferences, and **Fine-Tune Hyperparameter Search**, which makes ML fine-tuning systematic and reproducible.
+LabKits is the researcher-facing sibling of ideas like gStack or gBrain: a portable stack of skills, prompts, harnesses, and environment conventions that help an AI agent work like a serious research partner instead of a generic chatbot. The first kits include **Cothinking** for active paper reading, **Math Knowledge Graph** for dense formal reasoning, **Agentic Solution Search** for searching solution spaces, **LaTeX Paper Writing** for venue-ready manuscripts, **Fine-Tune Hyperparameter Search** for reproducible ML tuning, and **Hypothesis Experiment Loop** for designing experiments that either meet a hypothesis or force a principled revision.
 
 ## Install
 
@@ -31,6 +31,7 @@ The installer creates `~/.labkits`, installs the packaged skill archives, instal
 - `skills/paper-reading/cothinking.skill` - packaged Cothinking skill archive.
 - `skills/math-understanding/math-knowledge-graph.skill` - packaged Math Knowledge Graph skill archive.
 - `skills/agentic-simulation/agentic-solution-search.skill` - packaged agentic solution-search skill archive.
+- `skills/experiment-design/hypothesis-experiment-loop.skill` - packaged hypothesis-driven experiment-loop skill archive.
 - `skills/paper-writing/latex-paper-writing.skill` - packaged LaTeX paper-writing and venue-readiness skill archive.
 - `skills/ml-training/fine-tune-hyperparameter-search.skill` - packaged ML fine-tuning and hyperparameter-search skill archive.
 - `skills/*/*/` - editable source for each LabKits skill.
@@ -48,6 +49,7 @@ Most AI research help stops at summarization. LabKits pushes the agent into a mo
 - **Active reading**: the agent asks the researcher to predict, critique, and transfer ideas before revealing answers.
 - **Math decomposition**: the agent turns long formal statements into assumptions, definitions, equations, transformations, claims, and reasoning-flow edges.
 - **Agentic simulation**: the agent maps a solution space, keeps a frontier, runs cheap probes, prunes failed paths, and verifies convergence.
+- **Experiment design**: the agent derives predictions, designs discriminating tests, optimizes within a hypothesis, and revises the hypothesis from evidence.
 - **Paper writing**: the agent drafts, revises, audits, and preflights LaTeX manuscripts against current venue instructions.
 - **Model tuning**: the agent designs disciplined fine-tuning sweeps, tracks trials, prunes weak configs, and packages reproducible recipes.
 - **Visual compression**: concepts become Mermaid graphs, ASCII sketches, figure walkthroughs, or small study companions when useful.
@@ -86,6 +88,12 @@ Or tune a model:
 
 ```text
 Use LabKits Fine-Tune Hyperparameter Search to design a LoRA sweep for this dataset.
+```
+
+Or test a hypothesis:
+
+```text
+Use LabKits Hypothesis Experiment Loop to design experiments for this hypothesis and revise it if results contradict it.
 ```
 
 For agents without native skill loading, paste or attach `agent-harness/LABKITS.md` as system or project context, then provide the paper.

@@ -15,6 +15,7 @@ skill_archives=(
   "skills/agentic-simulation/agentic-solution-search.skill"
   "skills/paper-writing/latex-paper-writing.skill"
   "skills/ml-training/fine-tune-hyperparameter-search.skill"
+  "skills/experiment-design/hypothesis-experiment-loop.skill"
 )
 harness_rel="agent-harness/LABKITS.md"
 
@@ -95,4 +96,5 @@ Try:
   Use LabKits Agentic Solution Search to explore this solution space methodically.
   Use LabKits LaTeX Paper Writing to prepare this research for NeurIPS.
   Use LabKits Fine-Tune Hyperparameter Search to tune this model under a small GPU budget.
+  Use LabKits Hypothesis Experiment Loop to test and revise this hypothesis.
 EOF

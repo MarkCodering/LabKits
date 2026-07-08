@@ -19,6 +19,12 @@ skills/
     agentic-solution-search/
       SKILL.md
       references/
+  experiment-design/
+    hypothesis-experiment-loop.skill
+    hypothesis-experiment-loop/
+      SKILL.md
+      references/
+      scripts/
   paper-reading/
     cothinking.skill
     cothinking/

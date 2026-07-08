@@ -10,6 +10,7 @@ All notable changes to LabKits will be documented here.
 - Added the Agentic Solution Search kit for methodological solution-space exploration loops.
 - Added the LaTeX Paper Writing kit for venue-ready manuscripts targeting Nature, Science, ICLR, ICML, and NeurIPS.
 - Added the Fine-Tune Hyperparameter Search kit for reproducible ML tuning sweeps.
+- Added the Hypothesis Experiment Loop kit for experiment design, optimization, and first-principles hypothesis revision.
 - Added Unix and Windows installers.
 - Added a generic agent harness for non-native skill environments.
 - Added doctor and packaging scripts.

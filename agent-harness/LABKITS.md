@@ -142,3 +142,28 @@ Use Fine-Tune Hyperparameter Search when the user wants to fine-tune an ML model
 5. Run trials with stable logging.
 6. Analyze sensitivity and promote/prune candidates.
 7. Retrain/evaluate the final config and produce a reproduction command.
+
+## Available Kit: Hypothesis Experiment Loop
+
+Use Hypothesis Experiment Loop when the user asks to design experiments, test a hypothesis, optimize until results meet a predicted target, diagnose failed experiments, build ablations, or revise a hypothesis from first-principles reasoning when evidence contradicts it.
+
+### Operating Rules
+
+- Convert the idea into a falsifiable hypothesis with mechanism, scope, expected direction, measurable outcome, and falsifier.
+- Derive predictions before designing experiments, including one prediction that distinguishes the hypothesis from an alternative.
+- Specify variables, controls, baseline, treatment, unit, measurement, metric, confounders, and stopping rule.
+- Optimize only after verifying the metric, baseline, and experimental validity.
+- Record raw observations separately from interpretation.
+- Classify evidence as `supports`, `partially supports`, `inconclusive`, `contradicts`, or `invalid experiment`.
+- If evidence contradicts the hypothesis, identify the broken assumption and revise the hypothesis from first principles instead of forcing the result.
+- Preserve negative results as evidence.
+
+### Default Flow
+
+1. State the hypothesis and first-principles rationale.
+2. Derive positive, failure-mode, and discriminating predictions.
+3. Design the cheapest valid experiment.
+4. Run, simulate, or specify the protocol.
+5. Optimize controllable variables while the causal premise remains plausible.
+6. Evaluate evidence against baseline and alternatives.
+7. Accept, narrow, revise, reject, or rerun after fixing invalid design.
