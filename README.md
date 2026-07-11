@@ -1,6 +1,6 @@
 # LabKits
 
-![LabKits logo](logo.png)
+![LabKits logo](./logo.png)
 
 Research operating kits for AI agents, built by Mark at Mindify AI.
 
