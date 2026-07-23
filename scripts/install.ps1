@@ -2,8 +2,6 @@ $ErrorActionPreference = "Stop"
 
 $RepoRaw = if ($env:LABKITS_REPO_RAW) { $env:LABKITS_REPO_RAW } else { "https://raw.githubusercontent.com/mindify-ai/LabKits/main" }
 $LabKitsHome = if ($env:LABKITS_HOME) { $env:LABKITS_HOME } else { Join-Path $HOME ".labkits" }
-$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
-$InstallCodex = if ($env:LABKITS_INSTALL_CODEX) { $env:LABKITS_INSTALL_CODEX } else { "1" }
 
 $SkillRels = @(
   "skills/paper-reading/cothinking.skill",
@@ -14,6 +12,87 @@ $SkillRels = @(
   "skills/experiment-design/hypothesis-experiment-loop.skill"
 )
 $HarnessRel = "agent-harness/LABKITS.md"
+
+# Harness registry: to add a new native harness, append one entry here and
+# implement its adapter in Install-HarnessSkill if "Copy" does not fit. No
+# other part of this script needs to change.
+$HarnessRegistry = @(
+  @{ Name = "codex"; HomeEnv = "CODEX_HOME"; DefaultHome = (Join-Path $HOME ".codex"); Subdir = "skills"; Adapter = "Copy"; InstallFlagEnv = "LABKITS_INSTALL_CODEX" },
+  @{ Name = "claude"; HomeEnv = "CLAUDE_HOME"; DefaultHome = (Join-Path $HOME ".claude"); Subdir = "skills"; Adapter = "Copy"; InstallFlagEnv = "LABKITS_INSTALL_CLAUDE" },
+  @{ Name = "gemini"; HomeEnv = "GEMINI_HOME"; DefaultHome = (Join-Path $HOME ".gemini"); Subdir = "extensions"; Adapter = "GeminiExtension"; InstallFlagEnv = "LABKITS_INSTALL_GEMINI" }
+)
+
+function Get-EnvOrDefault {
+  param([string]$Name, [string]$Default)
+  $value = [Environment]::GetEnvironmentVariable($Name)
+  if ([string]::IsNullOrEmpty($value)) { return $Default }
+  return $value
+}
+
+# Strip a SKILL.md's leading YAML frontmatter and write the rest as GEMINI.md,
+# the context file Gemini CLI extensions load.
+function ConvertTo-GeminiContext {
+  param([string]$SkillMdPath, [string]$OutPath)
+  $lines = Get-Content -Path $SkillMdPath
+  $result = @()
+  $inFrontmatter = $false
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $line = $lines[$i]
+    if ($i -eq 0 -and $line -eq '---') { $inFrontmatter = $true; continue }
+    if ($inFrontmatter -and $line -eq '---') { $inFrontmatter = $false; continue }
+    if ($inFrontmatter) { continue }
+    $result += $line
+  }
+  Set-Content -Path $OutPath -Value $result
+}
+
+# Install-HarnessSkill: expand $SkillZip into the given harness's native
+# skill/extension layout.
+function Install-HarnessSkill {
+  param(
+    [string]$Adapter,
+    [string]$HomeDir,
+    [string]$Subdir,
+    [string]$SkillName,
+    [string]$SkillZip,
+    [string]$TempDir
+  )
+
+  $destRoot = Join-Path $HomeDir $Subdir
+
+  switch ($Adapter) {
+    "Copy" {
+      $destSkillDir = Join-Path $destRoot $SkillName
+      if (Test-Path $destSkillDir) { Remove-Item $destSkillDir -Recurse -Force }
+      Expand-Archive -Path $SkillZip -DestinationPath $destRoot -Force
+    }
+    "GeminiExtension" {
+      $extractDir = Join-Path $TempDir "gemini-$SkillName"
+      if (Test-Path $extractDir) { Remove-Item $extractDir -Recurse -Force }
+      New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+      Expand-Archive -Path $SkillZip -DestinationPath $extractDir -Force
+
+      $skillSourceDir = Join-Path $extractDir $SkillName
+      $extDir = Join-Path $destRoot $SkillName
+      if (Test-Path $extDir) { Remove-Item $extDir -Recurse -Force }
+      New-Item -ItemType Directory -Force -Path $extDir | Out-Null
+      Copy-Item (Join-Path $skillSourceDir "*") $extDir -Recurse -Force
+
+      ConvertTo-GeminiContext -SkillMdPath (Join-Path $skillSourceDir "SKILL.md") -OutPath (Join-Path $extDir "GEMINI.md")
+
+      $manifest = [ordered]@{
+        name = $SkillName
+        version = "1.0.0"
+        contextFileName = "GEMINI.md"
+      }
+      $manifest | ConvertTo-Json | Set-Content -Path (Join-Path $extDir "gemini-extension.json")
+    }
+    default {
+      throw "Unknown harness adapter: $Adapter"
+    }
+  }
+}
+
 $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("labkits-" + [System.Guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Force -Path $TempDir | Out-Null
 
@@ -22,9 +101,13 @@ try {
   New-Item -ItemType Directory -Force -Path $InstallHarnessDir | Out-Null
   Invoke-RestMethod -Uri "$RepoRaw/$HarnessRel" -OutFile (Join-Path $InstallHarnessDir "LABKITS.md")
 
-  if ($InstallCodex -eq "1") {
-    $CodexSkills = Join-Path $CodexHome "skills"
-    New-Item -ItemType Directory -Force -Path $CodexSkills | Out-Null
+  # Resolve which harnesses are enabled and where each installs to.
+  foreach ($h in $HarnessRegistry) {
+    $h.Enabled = Get-EnvOrDefault -Name $h.InstallFlagEnv -Default "1"
+    $h.Home = Get-EnvOrDefault -Name $h.HomeEnv -Default $h.DefaultHome
+    if ($h.Enabled -eq "1") {
+      New-Item -ItemType Directory -Force -Path (Join-Path $h.Home $h.Subdir) | Out-Null
+    }
   }
 
   $InstalledSkills = @()
@@ -41,12 +124,10 @@ try {
     Copy-Item $SkillArchive $InstallSkillPath -Force
     $InstalledSkills += $SkillName
 
-    if ($InstallCodex -eq "1") {
-      $CodexSkillDir = Join-Path $CodexSkills $SkillName
-      if (Test-Path $CodexSkillDir) {
-        Remove-Item $CodexSkillDir -Recurse -Force
+    foreach ($h in $HarnessRegistry) {
+      if ($h.Enabled -eq "1") {
+        Install-HarnessSkill -Adapter $h.Adapter -HomeDir $h.Home -Subdir $h.Subdir -SkillName $SkillName -SkillZip $SkillZip -TempDir $TempDir
       }
-      Expand-Archive -Path $SkillZip -DestinationPath $CodexSkills -Force
     }
   }
 
@@ -55,7 +136,12 @@ try {
   Write-Host "Home: $LabKitsHome"
   Write-Host "Skills: $($InstalledSkills -join ', ')"
   Write-Host "Agent harness: $(Join-Path $InstallHarnessDir 'LABKITS.md')"
-  Write-Host "Codex skills: $(Join-Path $CodexHome 'skills')"
+  Write-Host "Native harnesses:"
+  foreach ($h in $HarnessRegistry) {
+    if ($h.Enabled -eq "1") {
+      Write-Host "  - $($h.Name): $(Join-Path $h.Home $h.Subdir)"
+    }
+  }
   Write-Host ""
   Write-Host "Try:"
   Write-Host "  Use LabKits Cothinking to walk me through this paper: https://arxiv.org/abs/..."

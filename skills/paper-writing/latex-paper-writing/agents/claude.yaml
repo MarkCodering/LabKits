@@ -1,0 +1,4 @@
+interface:
+  display_name: "LaTeX Paper Writing"
+  short_description: "Write venue-ready research papers"
+  default_prompt: "Use /latex-paper-writing to turn this research into a venue-ready LaTeX manuscript for ICLR, ICML, NeurIPS, Nature, or Science."

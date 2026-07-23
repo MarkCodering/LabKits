@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cothinking"
+  short_description: "Active paper reading through visualization and quizzing"
+  default_prompt: "Use $cothinking to walk me through this paper section by section, with quizzes and visuals."

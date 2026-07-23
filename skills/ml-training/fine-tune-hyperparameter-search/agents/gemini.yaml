@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fine-Tune Hyperparameter Search"
+  short_description: "Tune ML models with disciplined sweeps"
+  default_prompt: "Use the Fine-Tune Hyperparameter Search extension to design and run a hyperparameter search for fine-tuning this model."

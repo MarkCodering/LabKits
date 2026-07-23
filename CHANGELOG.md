@@ -2,6 +2,14 @@
 
 All notable changes to LabKits will be documented here.
 
+## Unreleased
+
+- Added native install support for Claude Code (`~/.claude/skills`) and Gemini CLI (`~/.gemini/extensions`, via a generated `gemini-extension.json` and `GEMINI.md`).
+- Replaced the Codex-only installer logic with a data-driven harness registry in `scripts/install.sh` / `scripts/install.ps1`, so adding a future harness is a one-line registry entry plus an adapter instead of new branches.
+- Standardized the per-skill `agents/<harness>.yaml` interface descriptor across all six kits (added `claude.yaml` and `gemini.yaml` alongside the existing `openai.yaml`), and gave the Cothinking kit an `agents/` directory for the first time.
+- `scripts/doctor.sh` now validates that every skill ships all required `agents/*.yaml` files and reports install state across every registered harness, not just Codex.
+- Documented how to add a new harness in `CONTRIBUTE.md`.
+
 ## 0.1.0 - 2026-07-08
 
 - Published the initial LabKits project structure.

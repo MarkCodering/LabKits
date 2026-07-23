@@ -26,7 +26,7 @@ From a cloned checkout:
 ./scripts/install.sh
 ```
 
-The installer creates `~/.labkits`, installs the packaged skill archives, installs the generic agent harness, and, when a Codex environment is present, expands the skills into `~/.codex/skills`.
+The installer creates `~/.labkits`, installs the packaged skill archives, installs the generic agent harness, and natively installs each skill into every detected harness: `~/.codex/skills` for Codex, `~/.claude/skills` for Claude Code, and a Gemini CLI extension (with a generated `gemini-extension.json` and `GEMINI.md`) under `~/.gemini/extensions`. Set `LABKITS_INSTALL_CODEX`, `LABKITS_INSTALL_CLAUDE`, or `LABKITS_INSTALL_GEMINI` to `"0"` to skip any of them; see `env/labkits.env.example` for the full list of overridable env vars.
 
 ## What Is Included
 
@@ -108,15 +108,27 @@ For agents without native skill loading, paste or attach `agent-harness/LABKITS.
 | Linux | Supported | Same path and tool requirements as macOS. |
 | WSL | Supported | Treated as Linux; recommended for Windows users who run Unix-style agents. |
 | Windows PowerShell | Supported | Uses `Invoke-RestMethod` and `Expand-Archive`; installs to `$HOME\\.labkits`. |
-| Codex | Supported | Skill source is expanded into the Codex skills directory. |
+| Codex | Supported | Skill source is expanded into `~/.codex/skills`. |
+| Claude Code | Supported | Skill source is expanded into `~/.claude/skills`, using the same `SKILL.md` the other harnesses read. |
+| Gemini CLI | Supported | Each skill is installed as a Gemini CLI extension under `~/.gemini/extensions`, with a generated `gemini-extension.json` manifest and `GEMINI.md` context file. |
 | Generic agents | Supported | Use `agent-harness/LABKITS.md` as the portable harness. |
 
-Optional environment variables:
+Every skill also ships an `agents/<harness>.yaml` interface file (`openai.yaml`, `claude.yaml`, `gemini.yaml`) describing its display name, short description, and a default invocation prompt for that harness. See "Add A Harness" in `CONTRIBUTE.md` for how to extend install support to another harness.
+
+Optional environment variables (see `env/labkits.env.example` for the full list):
 
 ```bash
 export LABKITS_HOME="$HOME/.labkits"
-export CODEX_HOME="$HOME/.codex"
 export LABKITS_REPO_RAW="https://raw.githubusercontent.com/mindify-ai/LabKits/main"
+
+export CODEX_HOME="$HOME/.codex"
+export LABKITS_INSTALL_CODEX="1"   # set to "0" to skip Codex
+
+export CLAUDE_HOME="$HOME/.claude"
+export LABKITS_INSTALL_CLAUDE="1"  # set to "0" to skip Claude Code
+
+export GEMINI_HOME="$HOME/.gemini"
+export LABKITS_INSTALL_GEMINI="1"  # set to "0" to skip Gemini CLI
 ```
 
 ## Verify
@@ -125,7 +137,7 @@ export LABKITS_REPO_RAW="https://raw.githubusercontent.com/mindify-ai/LabKits/ma
 ./scripts/doctor.sh
 ```
 
-The doctor checks OS support, required commands, archive integrity, source layout, and likely Codex install state.
+The doctor checks OS support, required commands, archive integrity, source layout, per-harness interface files, and likely install state across all supported harnesses.
 
 ## Develop
 
@@ -142,7 +154,7 @@ The package command rewrites each `skills/<category>/<skill-name>.skill` archive
 
 - More paper-reading kits for review writing, experiment reproduction, and related-work mapping.
 - A benchmark harness for testing whether a kit improves researcher comprehension or decision quality.
-- Runtime adapters for more agent environments.
+- Runtime adapters for more agent environments (Cursor, Windsurf, and similar).
 - Versioned releases of individual kits.
 
 ## License

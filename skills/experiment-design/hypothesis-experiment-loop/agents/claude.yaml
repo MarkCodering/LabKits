@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hypothesis Experiment Loop"
+  short_description: "Design experiments and revise hypotheses"
+  default_prompt: "Use /hypothesis-experiment-loop to design experiments, optimize toward the predicted result, and revise the hypothesis if the evidence contradicts it."
