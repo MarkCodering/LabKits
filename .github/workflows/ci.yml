@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate skills
+    # Run once per change: on push, and on pull requests that come from forks.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint shell scripts
+        run: |
+          bash -n scripts/*.sh
+          shellcheck scripts/*.sh
+
+      - name: Check committed skills, archives, and index
+        run: ./scripts/doctor.sh
+
+      - name: Repackage and re-check
+        run: |
+          ./scripts/package-skill.sh
+          ./scripts/doctor.sh
+
+      - name: Test helper scripts
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check manifests parse
+        run: python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
+
+  install-unix:
+    name: Install (${{ matrix.os }})
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            bash: bash
+          # macOS ships bash 3.2 at /bin/bash; the installer must keep working there.
+          - os: macos-latest
+            bash: /bin/bash
+    env:
+      BASH_BIN: ${{ matrix.bash }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install from the checkout, then uninstall
+        run: |
+          export HOME="$RUNNER_TEMP/home-local"
+          mkdir -p "$HOME/.claude"
+          "$BASH_BIN" --version | head -n 1
+          LABKITS_INSTALL_CODEX=1 "$BASH_BIN" scripts/install.sh
+          for skill in $("$BASH_BIN" scripts/install.sh --list | awk 'NR > 1 { print $1 }'); do
+            test -f "$HOME/.claude/skills/$skill/SKILL.md"
+            test -f "$HOME/.codex/skills/$skill/SKILL.md"
+            test -f "$HOME/.claude/skills/$skill/.labkits"
+          done
+          test ! -e "$HOME/.gemini"
+          test -f "$HOME/.labkits/agent-harness/LABKITS.md"
+          "$BASH_BIN" scripts/install.sh --uninstall
+          test ! -e "$HOME/.labkits"
+          test -z "$(ls -A "$HOME/.claude/skills")"
+
+      - name: Install one skill through the curl pipe
+        if: github.event_name == 'push'
+        run: |
+          export HOME="$RUNNER_TEMP/home-remote"
+          export LABKITS_REPO_RAW="https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}"
+          export LABKITS_INSTALL_CLAUDE=1
+          curl -fsSL "$LABKITS_REPO_RAW/scripts/install.sh" | "$BASH_BIN" -s -- --only cothinking
+          test -f "$HOME/.claude/skills/cothinking/SKILL.md"
+          test ! -e "$HOME/.claude/skills/latex-paper-writing"
+
+  install-windows:
+    name: Install (windows, ${{ matrix.shell }})
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [pwsh, powershell]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install from the checkout, then uninstall
+        run: |
+          $ErrorActionPreference = "Stop"
+          $root = Join-Path $env:RUNNER_TEMP "labkits-local"
+          $env:LABKITS_HOME = Join-Path $root ".labkits"
+          $env:CLAUDE_HOME = Join-Path $root ".claude"
+          $env:CODEX_HOME = Join-Path $root ".codex"
+          $env:GEMINI_HOME = Join-Path $root ".gemini"
+          $env:LABKITS_INSTALL_CLAUDE = "1"
+          $env:LABKITS_INSTALL_CODEX = "0"
+          .\scripts\install.ps1
+          foreach ($skill in @("cothinking", "math-knowledge-graph", "agentic-solution-search", "hypothesis-experiment-loop", "fine-tune-hyperparameter-search", "latex-paper-writing")) {
+            if (-not (Test-Path (Join-Path $env:CLAUDE_HOME "skills\$skill\SKILL.md"))) { throw "missing $skill" }
+            if (-not (Test-Path (Join-Path $env:CLAUDE_HOME "skills\$skill\.labkits"))) { throw "missing marker for $skill" }
+          }
+          if (Test-Path $env:CODEX_HOME) { throw "codex was disabled but got installed" }
+          if (Test-Path $env:GEMINI_HOME) { throw "gemini was not detected but got installed" }
+          .\scripts\install.ps1 -Uninstall
+          if (Test-Path $env:LABKITS_HOME) { throw "LABKITS_HOME was not removed" }
+          if (Get-ChildItem (Join-Path $env:CLAUDE_HOME "skills")) { throw "skills were not removed" }
+
+      - name: Install one skill through the irm pipe
+        if: github.event_name == 'push'
+        run: |
+          $ErrorActionPreference = "Stop"
+          $root = Join-Path $env:RUNNER_TEMP "labkits-remote"
+          $env:LABKITS_HOME = Join-Path $root ".labkits"
+          $env:CLAUDE_HOME = Join-Path $root ".claude"
+          $env:LABKITS_INSTALL_CLAUDE = "1"
+          $env:LABKITS_INSTALL_CODEX = "0"
+          $env:LABKITS_INSTALL_GEMINI = "0"
+          $env:LABKITS_SKILLS = "cothinking"
+          $env:LABKITS_REPO_RAW = "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}"
+          irm "$env:LABKITS_REPO_RAW/scripts/install.ps1" | iex
+          if (-not (Test-Path (Join-Path $env:CLAUDE_HOME "skills\cothinking\SKILL.md"))) { throw "missing cothinking" }
+          if (Test-Path (Join-Path $env:CLAUDE_HOME "skills\latex-paper-writing")) { throw "LABKITS_SKILLS was ignored" }

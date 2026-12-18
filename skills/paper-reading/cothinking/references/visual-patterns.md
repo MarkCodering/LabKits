@@ -11,6 +11,7 @@ Pattern:
 - Max ~10 nodes. If the method needs more, you're transcribing, not compressing — cut to the novel path and gray-box the standard parts.
 - Mark the paper's novel contribution visually: label the novel node(s) explicitly, e.g. `NEW: verifier loop`.
 - Annotate edges with what flows (gradients, tokens, rewards), not just arrows.
+- Quote any node label that contains parentheses, brackets, braces, or pipes: `B["Sample k paths (temperature 0.7)"]`. Unquoted, those characters are Mermaid parse errors and the diagram will not render.
 
 Example skeleton:
 
@@ -95,7 +96,7 @@ Build ONE self-contained HTML artifact (no external calls, no localStorage — s
 - Quiz cards with hidden answers (click to reveal), reusing the session's quiz questions
 - A "3-layer summary" panel at top (sentence / paragraph / key figure logic)
 
-Follow the frontend-design skill for styling. Keep it dense and readable — this is a study tool, not a landing page.
+If the environment has a frontend or design skill, follow it for styling. Keep it dense and readable — this is a study tool, not a landing page.
 
 ## Anti-patterns (all media)
 

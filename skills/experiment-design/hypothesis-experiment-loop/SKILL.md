@@ -1,6 +1,10 @@
 ---
 name: hypothesis-experiment-loop
 description: Design and run scientific or engineering experiment loops that optimize toward falsifiable predictions, evaluate whether results support a hypothesis, and revise or replace the hypothesis from first-principles reasoning when evidence contradicts it. Use when the user asks to design experiments, test a hypothesis, iterate until results meet a target, diagnose why an expected result failed, optimize an experiment, build an ablation plan, update a theory from data, or decide whether the original hypothesis is wrong.
+license: MIT
+metadata:
+  author: Mark Chen
+  version: "0.2.0"
 ---
 
 # Hypothesis Experiment Loop
@@ -62,7 +66,14 @@ For substantial work, keep this compact ledger:
 - `Next experiment`
 - `Current conclusion`
 
-Use `scripts/make_experiment_ledger.py` to generate a starter ledger.
+Use `scripts/make_experiment_ledger.py` to generate a starter JSON ledger. The path is relative to this skill's directory, and the script needs only the Python standard library:
+
+```bash
+python3 scripts/make_experiment_ledger.py \
+  --hypothesis "Step-level verification reduces arithmetic errors on multi-step problems" \
+  --metric accuracy \
+  --target ">= 5 points over the no-verifier baseline"
+```
 
 ## Optimization Rules
 

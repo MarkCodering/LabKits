@@ -58,12 +58,22 @@ Confidence means confidence in the edge interpretation, not confidence that the 
 
 ```mermaid
 graph TD
-  A1[Assumption: x is sampled i.i.d.] -->|requires| E1[Estimator definition]
-  D1[Definition: loss L(theta)] -->|defines| E2[Objective: minimize expected loss]
-  E1 -->|substitutes into| T1[Empirical risk approximation]
-  T1 -->|optimizes| C1[Claim: learned parameter theta_hat]
-  A1 -->|fails when| Q1[Gap: distribution shift]
+  A1["Assumption: x is sampled i.i.d."] -->|requires| E1["Estimator definition"]
+  D1["Definition: loss L(theta)"] -->|defines| E2["Objective: minimize E[L(theta)]"]
+  E1 -->|substitutes into| T1["Empirical risk approximation"]
+  T1 -->|optimizes| C1["Claim: learned parameter theta_hat"]
+  A1 -->|fails when| Q1["Gap: distribution shift"]
 ```
+
+### Mermaid Syntax Rules
+
+Math breaks unquoted Mermaid labels, and a graph that does not render explains nothing.
+
+- Wrap every node label in double quotes: `E1["loss L(theta)"]`. Unquoted `(`, `)`, `[`, `]`, `{`, `}`, `|`, and `;` are parse errors.
+- Keep node IDs plain (`A1`, `E2`, `T3`); put all math in the quoted label.
+- Inside a label, write a literal double quote as `#quot;`.
+- Use plain-text math in labels (`sum_i x_i`, `E[L(theta)]`, `theta_hat`). Put typeset LaTeX in the notation ledger or the explanation, not in the graph.
+- Keep edge labels to short verb phrases without parentheses or pipes.
 
 ## Decomposition Heuristics
 

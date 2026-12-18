@@ -1,26 +1,19 @@
+# LabKits installer for Windows PowerShell and PowerShell 7.
+#
+#   irm https://raw.githubusercontent.com/MarkCodering/LabKits/main/scripts/install.ps1 | iex
+#   .\scripts\install.ps1 [-Only <skill,skill>] [-List] [-Uninstall]
+#
+# Run from a cloned checkout it installs the local files; piped from irm it
+# downloads them from LABKITS_REPO_RAW. Under `irm | iex` there are no
+# parameters, so use the environment instead: $env:LABKITS_SKILLS = "cothinking"
+# to pick skills, $env:LABKITS_UNINSTALL = "1" to uninstall.
+param(
+  [string]$Only = $env:LABKITS_SKILLS,
+  [switch]$List,
+  [switch]$Uninstall
+)
+
 $ErrorActionPreference = "Stop"
-
-$RepoRaw = if ($env:LABKITS_REPO_RAW) { $env:LABKITS_REPO_RAW } else { "https://raw.githubusercontent.com/mindify-ai/LabKits/main" }
-$LabKitsHome = if ($env:LABKITS_HOME) { $env:LABKITS_HOME } else { Join-Path $HOME ".labkits" }
-
-$SkillRels = @(
-  "skills/paper-reading/cothinking.skill",
-  "skills/math-understanding/math-knowledge-graph.skill",
-  "skills/agentic-simulation/agentic-solution-search.skill",
-  "skills/paper-writing/latex-paper-writing.skill",
-  "skills/ml-training/fine-tune-hyperparameter-search.skill",
-  "skills/experiment-design/hypothesis-experiment-loop.skill"
-)
-$HarnessRel = "agent-harness/LABKITS.md"
-
-# Harness registry: to add a new native harness, append one entry here and
-# implement its adapter in Install-HarnessSkill if "Copy" does not fit. No
-# other part of this script needs to change.
-$HarnessRegistry = @(
-  @{ Name = "codex"; HomeEnv = "CODEX_HOME"; DefaultHome = (Join-Path $HOME ".codex"); Subdir = "skills"; Adapter = "Copy"; InstallFlagEnv = "LABKITS_INSTALL_CODEX" },
-  @{ Name = "claude"; HomeEnv = "CLAUDE_HOME"; DefaultHome = (Join-Path $HOME ".claude"); Subdir = "skills"; Adapter = "Copy"; InstallFlagEnv = "LABKITS_INSTALL_CLAUDE" },
-  @{ Name = "gemini"; HomeEnv = "GEMINI_HOME"; DefaultHome = (Join-Path $HOME ".gemini"); Subdir = "extensions"; Adapter = "GeminiExtension"; InstallFlagEnv = "LABKITS_INSTALL_GEMINI" }
-)
 
 function Get-EnvOrDefault {
   param([string]$Name, [string]$Default)
@@ -29,67 +22,78 @@ function Get-EnvOrDefault {
   return $value
 }
 
-# Strip a SKILL.md's leading YAML frontmatter and write the rest as GEMINI.md,
-# the context file Gemini CLI extensions load.
-function ConvertTo-GeminiContext {
-  param([string]$SkillMdPath, [string]$OutPath)
-  $lines = Get-Content -Path $SkillMdPath
-  $result = @()
-  $inFrontmatter = $false
-  for ($i = 0; $i -lt $lines.Count; $i++) {
-    $line = $lines[$i]
-    if ($i -eq 0 -and $line -eq '---') { $inFrontmatter = $true; continue }
-    if ($inFrontmatter -and $line -eq '---') { $inFrontmatter = $false; continue }
-    if ($inFrontmatter) { continue }
-    $result += $line
+$RepoRaw = Get-EnvOrDefault -Name "LABKITS_REPO_RAW" -Default "https://raw.githubusercontent.com/MarkCodering/LabKits/main"
+$LabKitsHome = Get-EnvOrDefault -Name "LABKITS_HOME" -Default (Join-Path $HOME ".labkits")
+if ($env:LABKITS_UNINSTALL -eq "1") { $Uninstall = $true }
+
+$IndexRel = "skills/index.txt"
+$HarnessRel = "agent-harness/LABKITS.md"
+$MarkerName = ".labkits"
+
+# Harness registry. Every harness here loads a plain Agent Skills directory (a
+# folder holding SKILL.md), so supporting another one is a single new entry.
+# The install flag is "1" (always install), "0" (never install), or "auto"
+# (install only when the harness home directory already exists).
+$HarnessRegistry = @(
+  @{ Name = "claude"; HomeEnv = "CLAUDE_HOME"; DefaultHome = (Get-EnvOrDefault -Name "CLAUDE_CONFIG_DIR" -Default (Join-Path $HOME ".claude")); Subdir = "skills"; FlagEnv = "LABKITS_INSTALL_CLAUDE"; DefaultFlag = "auto" },
+  @{ Name = "codex"; HomeEnv = "CODEX_HOME"; DefaultHome = (Join-Path $HOME ".codex"); Subdir = "skills"; FlagEnv = "LABKITS_INSTALL_CODEX"; DefaultFlag = "auto" },
+  @{ Name = "gemini"; HomeEnv = "GEMINI_HOME"; DefaultHome = (Join-Path $HOME ".gemini"); Subdir = "skills"; FlagEnv = "LABKITS_INSTALL_GEMINI"; DefaultFlag = "auto" },
+  @{ Name = "agents"; HomeEnv = "LABKITS_AGENTS_HOME"; DefaultHome = (Join-Path $HOME ".agents"); Subdir = "skills"; FlagEnv = "LABKITS_INSTALL_AGENTS"; DefaultFlag = "0" }
+)
+
+# Use local files only when this script is a real file inside a checkout.
+$RepoRoot = $null
+if ($PSScriptRoot) { $RepoRoot = Split-Path -Parent $PSScriptRoot }
+
+# Copy a repo-relative file from the checkout, or download it.
+function Get-LabKitsFile {
+  param([string]$Rel, [string]$Destination)
+  if ($RepoRoot) {
+    $local = Join-Path $RepoRoot $Rel
+    if (Test-Path $local -PathType Leaf) {
+      Copy-Item $local $Destination -Force
+      return
+    }
   }
-  Set-Content -Path $OutPath -Value $result
+  Invoke-WebRequest -Uri "$RepoRaw/$Rel" -OutFile $Destination -UseBasicParsing
 }
 
-# Install-HarnessSkill: expand $SkillZip into the given harness's native
-# skill/extension layout.
-function Install-HarnessSkill {
-  param(
-    [string]$Adapter,
-    [string]$HomeDir,
-    [string]$Subdir,
-    [string]$SkillName,
-    [string]$SkillZip,
-    [string]$TempDir
-  )
-
-  $destRoot = Join-Path $HomeDir $Subdir
-
-  switch ($Adapter) {
-    "Copy" {
-      $destSkillDir = Join-Path $destRoot $SkillName
-      if (Test-Path $destSkillDir) { Remove-Item $destSkillDir -Recurse -Force }
-      Expand-Archive -Path $SkillZip -DestinationPath $destRoot -Force
+# Read metadata.version from a SKILL.md frontmatter block, or return 0.0.0.
+function Get-SkillVersion {
+  param([string]$SkillMdPath)
+  $fences = 0
+  foreach ($line in (Get-Content -Path $SkillMdPath)) {
+    if ($line -match '^---\s*$') {
+      $fences++
+      if ($fences -ge 2) { break }
+      continue
     }
-    "GeminiExtension" {
-      $extractDir = Join-Path $TempDir "gemini-$SkillName"
-      if (Test-Path $extractDir) { Remove-Item $extractDir -Recurse -Force }
-      New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
-      Expand-Archive -Path $SkillZip -DestinationPath $extractDir -Force
-
-      $skillSourceDir = Join-Path $extractDir $SkillName
-      $extDir = Join-Path $destRoot $SkillName
-      if (Test-Path $extDir) { Remove-Item $extDir -Recurse -Force }
-      New-Item -ItemType Directory -Force -Path $extDir | Out-Null
-      Copy-Item (Join-Path $skillSourceDir "*") $extDir -Recurse -Force
-
-      ConvertTo-GeminiContext -SkillMdPath (Join-Path $skillSourceDir "SKILL.md") -OutPath (Join-Path $extDir "GEMINI.md")
-
-      $manifest = [ordered]@{
-        name = $SkillName
-        version = "1.0.0"
-        contextFileName = "GEMINI.md"
-      }
-      $manifest | ConvertTo-Json | Set-Content -Path (Join-Path $extDir "gemini-extension.json")
+    if ($fences -eq 1 -and $line -match '^\s+version:\s*(.+)$') {
+      return ($Matches[1] -replace '["''\s]', '')
     }
-    default {
-      throw "Unknown harness adapter: $Adapter"
-    }
+  }
+  return "0.0.0"
+}
+
+# Earlier LabKits builds installed each skill as a Gemini CLI extension that kept the whole
+# SKILL.md in context for every session. Gemini CLI now loads Agent Skills
+# natively, so remove that generated extension when we find one.
+function Remove-LegacyGeminiExtension {
+  param([string]$GeminiHome, [string]$SkillName)
+  $legacy = Join-Path (Join-Path $GeminiHome "extensions") $SkillName
+  $isLabKitsExtension = (Test-Path (Join-Path $legacy "gemini-extension.json")) -and
+    (Test-Path (Join-Path $legacy "GEMINI.md")) -and
+    (Test-Path (Join-Path $legacy "SKILL.md"))
+  if ($isLabKitsExtension) {
+    Remove-Item $legacy -Recurse -Force
+    Write-Host "Removed the old LabKits Gemini extension at $legacy"
+  }
+}
+
+function Remove-IfEmpty {
+  param([string]$Path)
+  if ((Test-Path $Path -PathType Container) -and -not (Get-ChildItem -Path $Path -Force | Select-Object -First 1)) {
+    Remove-Item $Path -Force
   }
 }
 
@@ -97,59 +101,176 @@ $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("labkits-" + [System.Gui
 New-Item -ItemType Directory -Force -Path $TempDir | Out-Null
 
 try {
-  $InstallHarnessDir = Join-Path $LabKitsHome "agent-harness"
-  New-Item -ItemType Directory -Force -Path $InstallHarnessDir | Out-Null
-  Invoke-RestMethod -Uri "$RepoRaw/$HarnessRel" -OutFile (Join-Path $InstallHarnessDir "LABKITS.md")
+  # --- Resolve the skill list -------------------------------------------------
 
-  # Resolve which harnesses are enabled and where each installs to.
-  foreach ($h in $HarnessRegistry) {
-    $h.Enabled = Get-EnvOrDefault -Name $h.InstallFlagEnv -Default "1"
-    $h.Home = Get-EnvOrDefault -Name $h.HomeEnv -Default $h.DefaultHome
-    if ($h.Enabled -eq "1") {
-      New-Item -ItemType Directory -Force -Path (Join-Path $h.Home $h.Subdir) | Out-Null
-    }
+  $IndexFile = Join-Path $TempDir "index.txt"
+  $InstalledIndex = Join-Path $LabKitsHome $IndexRel
+  if ($Uninstall -and (Test-Path $InstalledIndex -PathType Leaf)) {
+    # Prefer the index recorded at install time: it names what was installed.
+    Copy-Item $InstalledIndex $IndexFile -Force
+  } else {
+    Get-LabKitsFile -Rel $IndexRel -Destination $IndexFile
   }
 
-  $InstalledSkills = @()
-  foreach ($SkillRel in $SkillRels) {
-    $SkillName = [System.IO.Path]::GetFileNameWithoutExtension($SkillRel)
-    $SkillArchive = Join-Path $TempDir ([System.IO.Path]::GetFileName($SkillRel))
-    $SkillZip = Join-Path $TempDir "$SkillName.zip"
-    Invoke-RestMethod -Uri "$RepoRaw/$SkillRel" -OutFile $SkillArchive
-    Copy-Item $SkillArchive $SkillZip -Force
+  $SkillRels = @()
+  foreach ($line in (Get-Content -Path $IndexFile)) {
+    $entry = ($line -replace '#.*$', '').Trim()
+    if (-not $entry) { continue }
+    # The index may come from the network: accept only the expected path shape.
+    if ($entry -cnotmatch '^skills/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*\.skill$') {
+      throw "Unexpected entry in ${IndexRel}: $entry"
+    }
+    $SkillRels += $entry
+  }
+  if ($SkillRels.Count -eq 0) { throw "No skills listed in $IndexRel" }
 
-    $InstallSkillPath = Join-Path $LabKitsHome $SkillRel
-    $InstallSkillDir = Split-Path -Parent $InstallSkillPath
-    New-Item -ItemType Directory -Force -Path $InstallSkillDir | Out-Null
-    Copy-Item $SkillArchive $InstallSkillPath -Force
-    $InstalledSkills += $SkillName
+  if ($List) {
+    Write-Host "Available LabKits skills:"
+    foreach ($rel in $SkillRels) {
+      $parts = $rel -split '/'
+      Write-Host ("  {0,-34} {1}" -f ($parts[2] -replace '\.skill$', ''), $parts[1])
+    }
+    return
+  }
 
-    foreach ($h in $HarnessRegistry) {
-      if ($h.Enabled -eq "1") {
-        Install-HarnessSkill -Adapter $h.Adapter -HomeDir $h.Home -Subdir $h.Subdir -SkillName $SkillName -SkillZip $SkillZip -TempDir $TempDir
+  if ($Only) {
+    $available = $SkillRels | ForEach-Object { ($_ -split '/')[2] -replace '\.skill$', '' }
+    $wanted = @()
+    foreach ($name in ($Only -split '[,\s]+' | Where-Object { $_ })) {
+      $match = $SkillRels | Where-Object { (($_ -split '/')[2] -replace '\.skill$', '') -eq $name }
+      if (-not $match) { throw "Unknown skill: $name (available: $($available -join ' '))" }
+      $wanted += $match
+    }
+    if ($wanted.Count -eq 0) { throw "Only was given but named no skills" }
+    $SkillRels = $wanted
+  }
+
+  # --- Resolve harnesses ------------------------------------------------------
+
+  $GeminiHome = $null
+  foreach ($h in $HarnessRegistry) {
+    $h.Home = Get-EnvOrDefault -Name $h.HomeEnv -Default $h.DefaultHome
+    $flag = Get-EnvOrDefault -Name $h.FlagEnv -Default $h.DefaultFlag
+    if ($flag -eq "auto") {
+      $flag = if (Test-Path $h.Home -PathType Container) { "1" } else { "0" }
+    }
+    $h.Enabled = ($flag -eq "1")
+    $h.Dest = Join-Path $h.Home $h.Subdir
+    if ($h.Name -eq "gemini") { $GeminiHome = $h.Home }
+  }
+
+  # --- Uninstall --------------------------------------------------------------
+
+  if ($Uninstall) {
+    $removed = 0
+    foreach ($rel in $SkillRels) {
+      $skillName = ($rel -split '/')[2] -replace '\.skill$', ''
+      foreach ($h in $HarnessRegistry) {
+        $target = Join-Path $h.Dest $skillName
+        if (Test-Path (Join-Path $target $MarkerName) -PathType Leaf) {
+          Remove-Item $target -Recurse -Force
+          Write-Host "Removed $target"
+          $removed++
+        } elseif (Test-Path $target) {
+          Write-Host "Skipped $target (no $MarkerName marker, so LabKits did not install it; delete it by hand if you want it gone)"
+        }
+      }
+      Remove-LegacyGeminiExtension -GeminiHome $GeminiHome -SkillName $skillName
+      $archive = Join-Path $LabKitsHome $rel
+      if (Test-Path $archive -PathType Leaf) { Remove-Item $archive -Force }
+    }
+
+    if (-not $Only) {
+      foreach ($file in @($InstalledIndex, (Join-Path $LabKitsHome $HarnessRel))) {
+        if (Test-Path $file -PathType Leaf) { Remove-Item $file -Force }
       }
     }
+    # Drop directories this installer created, but only once they are empty.
+    $skillsRoot = Join-Path $LabKitsHome "skills"
+    if (Test-Path $skillsRoot -PathType Container) {
+      Get-ChildItem -Path $skillsRoot -Directory -Force | ForEach-Object { Remove-IfEmpty -Path $_.FullName }
+    }
+    Remove-IfEmpty -Path $skillsRoot
+    Remove-IfEmpty -Path (Join-Path $LabKitsHome "agent-harness")
+    Remove-IfEmpty -Path $LabKitsHome
+
+    Write-Host "LabKits uninstalled ($removed skill folder(s) removed)."
+    return
+  }
+
+  # --- Install ----------------------------------------------------------------
+
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+  $InstallHarnessDir = Join-Path $LabKitsHome "agent-harness"
+  New-Item -ItemType Directory -Force -Path $InstallHarnessDir | Out-Null
+  New-Item -ItemType Directory -Force -Path (Join-Path $LabKitsHome "skills") | Out-Null
+  Get-LabKitsFile -Rel $HarnessRel -Destination (Join-Path $InstallHarnessDir "LABKITS.md")
+  Copy-Item $IndexFile $InstalledIndex -Force
+
+  $InstalledSkills = @()
+  foreach ($rel in $SkillRels) {
+    $skillName = ($rel -split '/')[2] -replace '\.skill$', ''
+    $skillZip = Join-Path $TempDir "$skillName.skill"
+    Get-LabKitsFile -Rel $rel -Destination $skillZip
+
+    # Every entry must live under <skillName>/ so an archive cannot write elsewhere.
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($skillZip)
+    try {
+      foreach ($entry in $zip.Entries) {
+        if (-not $entry.FullName.StartsWith("$skillName/")) {
+          throw "Skill archive $rel contains entries outside $skillName/"
+        }
+      }
+    } finally {
+      $zip.Dispose()
+    }
+
+    $installPath = Join-Path $LabKitsHome $rel
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $installPath) | Out-Null
+    Copy-Item $skillZip $installPath -Force
+
+    $extractDir = Join-Path $TempDir "extract-$skillName"
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($skillZip, $extractDir)
+    $skillSourceDir = Join-Path $extractDir $skillName
+    $version = Get-SkillVersion -SkillMdPath (Join-Path $skillSourceDir "SKILL.md")
+    Set-Content -Path (Join-Path $skillSourceDir $MarkerName) -Value @("skill=$skillName", "version=$version")
+
+    foreach ($h in $HarnessRegistry) {
+      if (-not $h.Enabled) { continue }
+      New-Item -ItemType Directory -Force -Path $h.Dest | Out-Null
+      $target = Join-Path $h.Dest $skillName
+      if (Test-Path $target) { Remove-Item $target -Recurse -Force }
+      Copy-Item $skillSourceDir $target -Recurse -Force
+      if ($h.Name -eq "gemini") {
+        Remove-LegacyGeminiExtension -GeminiHome $GeminiHome -SkillName $skillName
+      }
+    }
+
+    $InstalledSkills += "$skillName $version"
   }
 
   Write-Host "LabKits installed."
   Write-Host ""
   Write-Host "Home: $LabKitsHome"
-  Write-Host "Skills: $($InstalledSkills -join ', ')"
-  Write-Host "Agent harness: $(Join-Path $InstallHarnessDir 'LABKITS.md')"
-  Write-Host "Native harnesses:"
-  foreach ($h in $HarnessRegistry) {
-    if ($h.Enabled -eq "1") {
-      Write-Host "  - $($h.Name): $(Join-Path $h.Home $h.Subdir)"
-    }
+  Write-Host "Skills:"
+  foreach ($skill in $InstalledSkills) { Write-Host "  - $skill" }
+  Write-Host "Generic harness: $(Join-Path $InstallHarnessDir 'LABKITS.md')"
+  Write-Host "Installed for:"
+  $enabledHarnesses = @($HarnessRegistry | Where-Object { $_.Enabled })
+  if ($enabledHarnesses.Count -eq 0) {
+    Write-Host "  (none detected; set LABKITS_INSTALL_CLAUDE, LABKITS_INSTALL_CODEX, or"
+    Write-Host "   LABKITS_INSTALL_GEMINI to 1 to install anyway, or use the generic harness file above)"
   }
+  foreach ($h in $enabledHarnesses) { Write-Host "  - $($h.Name): $($h.Dest)" }
   Write-Host ""
-  Write-Host "Try:"
+  Write-Host "Start a new agent session, then try:"
   Write-Host "  Use LabKits Cothinking to walk me through this paper: https://arxiv.org/abs/..."
   Write-Host "  Use LabKits Math Knowledge Graph to unpack this equation at Ph.D level."
   Write-Host "  Use LabKits Agentic Solution Search to explore this solution space methodically."
-  Write-Host "  Use LabKits LaTeX Paper Writing to prepare this research for NeurIPS."
-  Write-Host "  Use LabKits Fine-Tune Hyperparameter Search to tune this model under a small GPU budget."
   Write-Host "  Use LabKits Hypothesis Experiment Loop to test and revise this hypothesis."
+  Write-Host "  Use LabKits Fine-Tune Hyperparameter Search to tune this model under a small GPU budget."
+  Write-Host "  Use LabKits LaTeX Paper Writing to prepare this research for NeurIPS."
 }
 finally {
   if (Test-Path $TempDir) {

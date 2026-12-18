@@ -1,6 +1,10 @@
 ---
 name: agentic-solution-search
 description: Run a methodological agentic loop for exploring a solution space, simulating alternatives, testing hypotheses, pruning weak paths, and converging on a verified answer or implementation. Use when the user asks for an agent to solve an ambiguous, open-ended, multi-step, research, design, engineering, debugging, planning, optimization, or strategy problem where multiple approaches are possible; when they ask to search the solution space, think agentically, run iterative trials, compare candidate solutions, or avoid premature convergence; or when the task needs explicit loop state, evidence, decision criteria, and stop conditions.
+license: MIT
+metadata:
+  author: Mark Chen
+  version: "0.2.0"
 ---
 
 # Agentic Solution Search

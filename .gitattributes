@@ -1,0 +1,6 @@
+# Packaged skills are zip archives.
+*.skill binary
+
+# Shell scripts and the generated index must keep LF endings on every platform.
+*.sh text eol=lf
+skills/index.txt text eol=lf
