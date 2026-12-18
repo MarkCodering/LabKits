@@ -1,6 +1,10 @@
 ---
 name: latex-paper-writing
 description: Write, revise, audit, and prepare LaTeX research manuscripts for high-standard journals and ML conferences, including Nature, Science, ICLR, ICML, and NeurIPS. Use when the user asks to draft a paper, convert research notes into a manuscript, improve a LaTeX paper, meet venue standards, prepare submission or camera-ready files, strengthen narrative and claims, check anonymization, align with author kits, or preflight LaTeX sources for publication readiness.
+license: MIT
+metadata:
+  author: Mark Chen
+  version: "0.2.0"
 ---
 
 # LaTeX Paper Writing
@@ -54,6 +58,18 @@ Read `references/venue-profiles.md` for venue-specific orientation and official-
    - Ensure the PDF builds from source.
    - Include required style files, bibliography, figures, supplementary files, checklist/declarations, and source archive if requested.
    - Report residual risks and rules that were not verified from official sources.
+
+## Helper Script
+
+`scripts/preflight_latex.py` scans LaTeX source for problems that are cheap to catch before compiling. The path is relative to this skill's directory, and the script needs only the Python standard library:
+
+```bash
+python3 scripts/preflight_latex.py path/to/main.tex --venue neurips --phase submission
+```
+
+It follows `\input` and `\include`, ignores comments, and reports placeholders (`TODO`, `\todo`), negative-spacing and margin hacks, tiny text, duplicate or unresolved labels, citation keys missing from the bibliography, an undetected venue style file, and anonymity slips in a blind submission (`\iclrfinalcopy`, `[accepted]`, `[final]`, `[preprint]`, an acknowledgments section). Bibliography files are found from `\bibliography` or `\addbibresource`; pass `--bib refs.bib` to name them explicitly. Use `--phase camera-ready` to skip the anonymity checks.
+
+Exit status is `0` when clean and `1` when issues were found. It is a source scan, not a compiler: a pass does not prove page-limit or template compliance, so still build the PDF and check it against the venue's current rules.
 
 ## Output Modes
 

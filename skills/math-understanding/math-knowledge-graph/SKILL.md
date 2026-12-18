@@ -1,6 +1,10 @@
 ---
 name: math-knowledge-graph
 description: Convert dense mathematical statements, theorem/proof fragments, model definitions, equations, losses, algorithms, and notation-heavy research-paper sections into composable knowledge graphs whose labeled edges capture the reasoning flow. Use when the user asks to understand, unpack, explain, verify, teach, simplify, or compare complex math in a paper; when they ask what an equation/model means; when they want a theorem, proof, objective, architecture, or derivation explained at levels from elementary school through Ph.D or expert; or when they need a graph of dependencies, assumptions, transformations, and implications.
+license: MIT
+metadata:
+  author: Mark Chen
+  version: "0.2.0"
 ---
 
 # Math Knowledge Graph
@@ -53,6 +57,7 @@ Choose the smallest output that fits the task.
 
 - Use stable node IDs: `A1` for assumptions, `D1` for definitions, `E1` for equations, `T1` for transformations, `C1` for claims, `R1` for results.
 - Label every edge with a verb phrase. A bare arrow is a bug.
+- Quote every Mermaid node label (`E1["loss L(theta)"]`). Unquoted parentheses and brackets are parse errors, and math is full of them. See the syntax rules in `references/graph-schema.md`.
 - Prefer 6-14 nodes for the top-level graph. Collapse repeated algebra into a subgraph when needed.
 - Keep the graph composable: each node should be meaningful if reused in another graph.
 - If a derivation has multiple branches, show branch join points explicitly.

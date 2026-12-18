@@ -1,6 +1,10 @@
 ---
 name: cothinking
 description: Rapidly understand a scientific paper through active reading — visualization plus section-by-section quizzing so the user thinks WITH the AI instead of receiving a passive summary. Use this skill whenever the user shares a paper (arXiv link, PDF upload, or pasted text/abstract) and wants to understand, read, digest, break down, or study it — even if they just say "explain this paper", "help me read this", "what's this paper about", or "walk me through this". Also use when the user wants to prepare to review a paper, discuss related work, or compare a paper against their own research.
+license: MIT
+metadata:
+  author: Mark Chen
+  version: "0.2.0"
 ---
 
 # Cothinking
@@ -13,8 +17,8 @@ Turn paper reading into a sparring session: the user builds understanding active
 
 Accept any of these input forms and normalize them:
 
-- **arXiv link / URL** → `web_fetch` the abstract page first (fast, gives title/abstract/metadata), then fetch the full paper. For arXiv, the HTML version (`arxiv.org/abs/XXXX` → try `arxiv.org/html/XXXX` or fetch the PDF) usually extracts cleanly.
-- **PDF upload** → read via the pdf-reading approach: extract text, and rasterize key figure pages if the paper is figure-heavy so you can actually see the plots.
+- **arXiv link / URL** → fetch the abstract page first with whatever web or fetch tool the environment provides (fast, gives title/abstract/metadata), then fetch the full paper. For arXiv, the HTML version (`arxiv.org/abs/XXXX` → try `arxiv.org/html/XXXX` or fetch the PDF) usually extracts cleanly. If you have no way to fetch, say so and ask the user to paste the text or attach the PDF.
+- **PDF upload** → extract the text, and rasterize key figure pages if the paper is figure-heavy and you can view images, so you read the actual plots instead of guessing from captions.
 - **Pasted text / abstract only** → work with what's given. If it's only an abstract, offer to fetch the full paper before starting the deep pass.
 
 Before anything else, ask ONE calibration question (skip if the answer is obvious from context):

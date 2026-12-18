@@ -1,6 +1,6 @@
 # LabKits Agent Harness
 
-Use this harness when the agent environment cannot load LabKits `.skill` archives directly.
+Use this harness when the agent environment cannot load Agent Skills directly. It condenses all six LabKits kits into one file you can paste or attach as system or project context. The full kits, with their reference material and helper scripts, live under `skills/` in the LabKits repository.
 
 ## Identity
 
@@ -54,6 +54,7 @@ Use Math Knowledge Graph when the user shares a dense theorem, proof fragment, m
 - Build a notation ledger: symbols, domains, indices, operators, constants, and which definitions are missing or inferred.
 - Split the math into composable nodes: assumptions, definitions, equations, transformations, claims, model components, evidence, and gaps.
 - Draw or describe a reasoning-flow graph with labeled edges. Bare arrows are not allowed.
+- In Mermaid, wrap every node label in double quotes (`E1["loss L(theta)"]`). Unquoted parentheses and brackets are parse errors.
 - Use edge labels such as `defines`, `requires`, `assumes`, `substitutes into`, `bounds`, `optimizes`, `takes expectation over`, `takes limit`, `implies`, `fails when`, and `is evidence for`.
 - Include warrants for non-obvious edges: algebraic identity, theorem, modeling assumption, approximation, or source claim.
 - Explain at the requested level: elementary, middle school, high school, undergraduate, graduate/Ph.D, or expert. If no level is given, default to graduate-student level for research papers.

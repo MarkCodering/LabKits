@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If LabKits helps your research, please cite it using this metadata."
+type: software
+title: "LabKits: Research Operating Kits for AI Agents"
+abstract: >-
+  Open-source Agent Skills that give AI agents a research method: active paper
+  reading, mathematical knowledge graphs, solution-space search,
+  hypothesis-driven experiment loops, disciplined hyperparameter search, and
+  venue-ready LaTeX writing.
+authors:
+  - family-names: Chen
+    given-names: Mark
+    affiliation: Mindify AI
+repository-code: "https://github.com/MarkCodering/LabKits"
+url: "https://github.com/MarkCodering/LabKits"
+license: MIT
+keywords:
+  - agent skills
+  - AI agents
+  - research tools
+  - paper reading
+  - experiment design
+  - hyperparameter search
+  - LaTeX

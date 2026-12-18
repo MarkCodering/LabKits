@@ -1,6 +1,10 @@
 ---
 name: fine-tune-hyperparameter-search
 description: Design, run, analyze, and package machine-learning fine-tuning experiments with disciplined hyperparameter search. Use when the user wants to fine-tune an ML model, tune learning rate/batch size/optimizer/regularization/LoRA or adapter parameters, configure Optuna/Ray/W&B/Hugging Face Trainer/Keras/scikit-learn sweeps, compare trials, avoid overfitting, select a final checkpoint, or produce a reproducible training recipe and search report.
+license: MIT
+metadata:
+  author: Mark Chen
+  version: "0.2.0"
 ---
 
 # Fine-Tune Hyperparameter Search
@@ -73,15 +77,17 @@ For non-trivial tuning, maintain:
 
 ## Helper Script
 
-Use `scripts/make_sweep_plan.py` to generate a starter JSON search plan:
+Use `scripts/make_sweep_plan.py` to generate a starter JSON search plan. The path is relative to this skill's directory, and the script needs only the Python standard library:
 
 ```bash
-python skills/ml-training/fine-tune-hyperparameter-search/scripts/make_sweep_plan.py \
+python3 scripts/make_sweep_plan.py \
   --task llm-lora \
   --budget small \
   --metric eval_loss \
   --direction minimize
 ```
+
+`--task` is one of `llm-lora`, `llm-full`, `vision`, or `classical`; `--budget` is `small`, `medium`, or `large`.
 
 Treat the output as a starting point. Adapt it to the user's framework and constraints before running expensive trials.
 

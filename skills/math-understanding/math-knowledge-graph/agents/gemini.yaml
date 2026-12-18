@@ -1,4 +1,4 @@
 interface:
   display_name: "Math Knowledge Graph"
   short_description: "Map dense math into reasoning graphs"
-  default_prompt: "Use the Math Knowledge Graph extension to unpack this theorem or equation into a reasoning-flow graph and explain it at my level."
+  default_prompt: "Use the Math Knowledge Graph skill to unpack this theorem or equation into a reasoning-flow graph and explain it at my level."

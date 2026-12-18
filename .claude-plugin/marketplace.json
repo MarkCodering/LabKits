@@ -1,0 +1,30 @@
+{
+  "name": "labkits",
+  "description": "Research operating kits for AI agents: active paper reading, math decomposition, solution search, experiment design, model tuning, and venue-ready LaTeX writing.",
+  "owner": {
+    "name": "Mark Chen"
+  },
+  "plugins": [
+    {
+      "name": "labkits",
+      "displayName": "LabKits",
+      "description": "Six research skills that make an agent work like a lab partner: Cothinking, Math Knowledge Graph, Agentic Solution Search, Hypothesis Experiment Loop, Fine-Tune Hyperparameter Search, and LaTeX Paper Writing.",
+      "source": "./",
+      "author": {
+        "name": "Mark Chen"
+      },
+      "homepage": "https://github.com/MarkCodering/LabKits",
+      "repository": "https://github.com/MarkCodering/LabKits",
+      "license": "MIT",
+      "keywords": ["research", "papers", "math", "experiments", "machine-learning", "latex"],
+      "skills": [
+        "./skills/paper-reading/cothinking",
+        "./skills/math-understanding/math-knowledge-graph",
+        "./skills/agentic-simulation/agentic-solution-search",
+        "./skills/experiment-design/hypothesis-experiment-loop",
+        "./skills/ml-training/fine-tune-hyperparameter-search",
+        "./skills/paper-writing/latex-paper-writing"
+      ]
+    }
+  ]
+}

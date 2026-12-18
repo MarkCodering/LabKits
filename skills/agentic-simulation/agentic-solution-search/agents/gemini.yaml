@@ -1,4 +1,4 @@
 interface:
   display_name: "Agentic Solution Search"
   short_description: "Run structured loops over solution spaces"
-  default_prompt: "Use the Agentic Solution Search extension to explore the solution space methodically and converge on a verified answer."
+  default_prompt: "Use the Agentic Solution Search skill to explore the solution space methodically and converge on a verified answer."
