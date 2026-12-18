@@ -46,10 +46,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            bash: bash
+          # macOS ships bash 3.2 at /bin/bash; the installer must keep working there.
+          - os: macos-latest
+            bash: /bin/bash
     env:
-      # macOS ships bash 3.2 at /bin/bash; the installer must keep working there.
-      BASH_BIN: ${{ runner.os == 'macOS' && '/bin/bash' || 'bash' }}
+      BASH_BIN: ${{ matrix.bash }}
     steps:
       - uses: actions/checkout@v4
 
